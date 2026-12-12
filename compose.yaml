@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: carerelay
+      MYSQL_USER: carerelay
+      MYSQL_PASSWORD: carerelay
+      MYSQL_ROOT_PASSWORD: carerelay
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pcarerelay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - carerelay-mysql:/var/lib/mysql
+
+volumes:
+  carerelay-mysql:
