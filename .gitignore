@@ -1,0 +1,15 @@
+target/
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+.vscode/
+.factorypath
+*.log
+hs_err_pid*
+replay_pid*
+.env
+.env.*
