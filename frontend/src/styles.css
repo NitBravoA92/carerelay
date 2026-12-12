@@ -1,0 +1,139 @@
+:root {
+  color: #1c1915;
+  background: #f3efe6;
+  font-family: "Segoe UI", Candara, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.top, .row, .who, .account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-row, .row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #8a5a32;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+h1 {
+  margin: 0;
+  font-size: 40px;
+}
+
+.grid, .split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.card {
+  background: #fffaf3;
+  border: 1px solid #e4d8c8;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.board {
+  max-height: 520px;
+  overflow: auto;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+input, select, button {
+  font: inherit;
+}
+
+input, select {
+  border: 1px solid #d9cbb8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #1f6f64;
+  color: white;
+  cursor: pointer;
+}
+
+button.ghost {
+  background: transparent;
+  color: #1f6f64;
+  border: 1px solid #1f6f64;
+}
+
+.incident {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+  background: #f7f1e7;
+  color: #1c1915;
+}
+
+.incident.picked {
+  outline: 2px solid #1f6f64;
+}
+
+.notice {
+  background: #1c1915;
+  color: #f3efe6;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.muted, .line {
+  color: #5c5348;
+}
+
+.sign-in {
+  max-width: 420px;
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .grid, .split {
+    grid-template-columns: 1fr;
+  }
+}

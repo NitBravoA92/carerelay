@@ -40,42 +40,42 @@ The database, user, and password are all `carerelay`. The app on the host uses `
 .\mvnw.cmd spring-boot:run
 ```
 
-- API base: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Health: `http://localhost:8080/actuator/health`
+- API base: `http://localhost:8087`
+- Swagger UI: `http://localhost:8087/swagger-ui.html`
+- Health: `http://localhost:8087/actuator/health`
 
 ## Examples
 
 ```powershell
-curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"fullName\":\"Ada Lopez\",\"streetAddress\":\"10 Oak Street\",\"phoneNumber\":\"555-0100\",\"mobility\":\"WALKING\",\"crewNote\":\"Ring twice\"}" http://localhost:8080/api/v1/people
+curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"fullName\":\"Ada Lopez\",\"streetAddress\":\"10 Oak Street\",\"phoneNumber\":\"555-0100\",\"mobility\":\"WALKING\",\"crewNote\":\"Ring twice\"}" http://localhost:8087/api/v1/people
 
-curl.exe -u coordinator:coordinator-secret http://localhost:8080/api/v1/people/1
+curl.exe -u coordinator:coordinator-secret http://localhost:8087/api/v1/people/1
 
-curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"personId\":1,\"urgency\":\"SAME_DAY\",\"summary\":\"Morning check-in\"}" http://localhost:8080/api/v1/incidents
+curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"personId\":1,\"urgency\":\"SAME_DAY\",\"summary\":\"Morning check-in\"}" http://localhost:8087/api/v1/incidents
 
-curl.exe -u coordinator:coordinator-secret "http://localhost:8080/api/v1/incidents?status=OPEN"
+curl.exe -u coordinator:coordinator-secret "http://localhost:8087/api/v1/incidents?status=OPEN"
 
-curl.exe -u coordinator:coordinator-secret http://localhost:8080/api/v1/incidents/1
+curl.exe -u coordinator:coordinator-secret http://localhost:8087/api/v1/incidents/1
 
-curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"windowStart\":\"2026-12-12T10:00:00\",\"windowEnd\":\"2026-12-12T12:00:00\"}" http://localhost:8080/api/v1/incidents/1/visits
+curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"windowStart\":\"2026-12-12T10:00:00\",\"windowEnd\":\"2026-12-12T12:00:00\"}" http://localhost:8087/api/v1/incidents/1/visits
 
-curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"caregiverUsername\":\"caregiver\"}" http://localhost:8080/api/v1/visits/1/assignment
+curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"caregiverUsername\":\"caregiver\"}" http://localhost:8087/api/v1/visits/1/assignment
 
-curl.exe -u caregiver:caregiver-secret -X POST http://localhost:8080/api/v1/visits/1/departure
+curl.exe -u caregiver:caregiver-secret -X POST http://localhost:8087/api/v1/visits/1/departure
 
-curl.exe -u caregiver:caregiver-secret -X POST http://localhost:8080/api/v1/visits/1/completion
+curl.exe -u caregiver:caregiver-secret -X POST http://localhost:8087/api/v1/visits/1/completion
 
-curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"pickupAddress\":\"10 Oak Street\",\"destinationName\":\"Day Clinic\",\"destinationAddress\":\"20 Pine Street\",\"vehicleType\":\"WHEELCHAIR\"}" http://localhost:8080/api/v1/incidents/1/transfers
+curl.exe -u coordinator:coordinator-secret -H "Content-Type: application/json" -d "{\"pickupAddress\":\"10 Oak Street\",\"destinationName\":\"Day Clinic\",\"destinationAddress\":\"20 Pine Street\",\"vehicleType\":\"WHEELCHAIR\"}" http://localhost:8087/api/v1/incidents/1/transfers
 
-curl.exe -u dispatcher:dispatcher-secret -H "Content-Type: application/json" -d "{\"unitCode\":\"UNIT-4\"}" http://localhost:8080/api/v1/transfers/1/acceptance
+curl.exe -u dispatcher:dispatcher-secret -H "Content-Type: application/json" -d "{\"unitCode\":\"UNIT-4\"}" http://localhost:8087/api/v1/transfers/1/acceptance
 
-curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8080/api/v1/transfers/1/destination-confirmation
+curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8087/api/v1/transfers/1/destination-confirmation
 
-curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8080/api/v1/transfers/1/pickup
+curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8087/api/v1/transfers/1/pickup
 
-curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8080/api/v1/transfers/1/arrival
+curl.exe -u dispatcher:dispatcher-secret -X POST http://localhost:8087/api/v1/transfers/1/arrival
 
-curl.exe -u coordinator:coordinator-secret -X POST http://localhost:8080/api/v1/incidents/1/closure
+curl.exe -u coordinator:coordinator-secret -X POST http://localhost:8087/api/v1/incidents/1/closure
 ```
 
 ## Tests
@@ -87,6 +87,17 @@ Docker must be running. The test container is separate from the compose database
 ```powershell
 .\mvnw.cmd test
 ```
+
+## Desk UI
+
+The Angular app in `frontend` proxies `/api` to this service. Start MySQL and the API first, then:
+
+```powershell
+cd frontend
+npm start
+```
+
+Open `http://localhost:4200`. The sign-in card fills `coordinator`, `caregiver`, or `dispatcher`. The coordinator sees the board. The caregiver only moves a visit. The dispatcher only moves a transfer.
 
 ## Out of scope
 
