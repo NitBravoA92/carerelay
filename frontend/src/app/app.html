@@ -1,157 +1,37 @@
-<div class="shell">
-  <header class="top">
-    <div>
-      <p class="eyebrow">Home care desk</p>
-      <h1>CareRelay</h1>
-    </div>
-    @if (session(); as current) {
-      <div class="who">
-        <span>{{ current.username }} · {{ current.role }}</span>
-        <button type="button" class="ghost" (click)="signOut()">Sign out</button>
+@if (store.session(); as current) {
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <p class="eyebrow">Home care</p>
+        <strong>CareRelay</strong>
+        <span>{{ current.username }}</span>
+        <span class="role">{{ store.profile()?.roleLabel }}</span>
       </div>
-    }
-  </header>
-
-  @if (notice()) {
-    <p class="notice">{{ notice() }}</p>
-  }
-
-  @if (!session()) {
-    <section class="card sign-in">
-      <h2>Sign in</h2>
-      <div class="account-row">
-        @for (account of accounts; track account.username) {
-          <button type="button" class="ghost" (click)="chooseAccount(account.username, account.password)">
-            {{ account.username }}
-          </button>
+      <nav>
+        @if (current.role === 'COORDINATOR') {
+          <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+          <a routerLink="/board" routerLinkActive="active">Board</a>
+          <a routerLink="/people" routerLinkActive="active">People</a>
         }
-      </div>
-      <label>Username <input [ngModel]="username()" (ngModelChange)="username.set($event)" name="username" /></label>
-      <label>Password <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" /></label>
-      <button type="button" (click)="signIn()">Open the desk</button>
-    </section>
-  } @else {
-    @if (session()!.role === 'COORDINATOR') {
-      <div class="grid">
-        <section class="card">
-          <h2>Person</h2>
-          <label>Name <input [(ngModel)]="fullName" name="fullName" /></label>
-          <label>Address <input [(ngModel)]="streetAddress" name="streetAddress" /></label>
-          <label>Phone <input [(ngModel)]="phoneNumber" name="phoneNumber" /></label>
-          <label>Mobility
-            <select [(ngModel)]="mobility" name="mobility">
-              <option>WALKING</option>
-              <option>WHEELCHAIR</option>
-              <option>STRETCHER</option>
-            </select>
-          </label>
-          <label>Note for the crew <input [(ngModel)]="crewNote" name="crewNote" /></label>
-          <button type="button" (click)="registerPerson()">Register</button>
-        </section>
+        @if (current.role === 'CAREGIVER') {
+          <a routerLink="/rounds" routerLinkActive="active">My round</a>
+        }
+        @if (current.role === 'DISPATCHER') {
+          <a routerLink="/dispatch" routerLinkActive="active">Dispatch</a>
+        }
+      </nav>
+      <button type="button" class="ghost" (click)="signOut()">Sign out</button>
+    </aside>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}
 
-        <section class="card">
-          <h2>Incident</h2>
-          <label>Person
-            <select [(ngModel)]="personId" name="personId">
-              <option [ngValue]="null">Choose</option>
-              @for (person of people(); track person.personId) {
-                <option [ngValue]="person.personId">{{ person.fullName }}</option>
-              }
-            </select>
-          </label>
-          <label>Urgency
-            <select [(ngModel)]="urgency" name="urgency">
-              <option>ROUTINE</option>
-              <option>SAME_DAY</option>
-              <option>URGENT</option>
-            </select>
-          </label>
-          <label>Summary <input [(ngModel)]="summary" name="summary" /></label>
-          <button type="button" (click)="openIncident()">Open incident</button>
-        </section>
-
-        <section class="card board">
-          <div class="row">
-            <h2>Open work</h2>
-            <button type="button" class="ghost" (click)="refreshBoard()">Refresh</button>
-          </div>
-          @for (incident of incidents(); track incident.incidentId) {
-            <button type="button" class="incident" [class.picked]="selectedIncidentId() === incident.incidentId" (click)="selectIncident(incident)">
-              <strong>#{{ incident.incidentId }} {{ personName(incident.personId) }}</strong>
-              <span>{{ incident.urgency }} · {{ incident.incidentStatus }}</span>
-              <span>{{ incident.summary }}</span>
-            </button>
-          } @empty {
-            <p class="muted">No open incidents.</p>
-          }
-        </section>
-      </div>
-
-      @if (selectedIncident(); as incident) {
-        <section class="card detail">
-          <div class="row">
-            <h2>Incident {{ incident.incidentId }}</h2>
-            <button type="button" (click)="closeIncident()">Close</button>
-          </div>
-          <p>{{ incident.summary }}</p>
-          <div class="split">
-            <div>
-              <h3>Visit</h3>
-              <label>From <input type="datetime-local" [(ngModel)]="windowStart" name="windowStart" /></label>
-              <label>Until <input type="datetime-local" [(ngModel)]="windowEnd" name="windowEnd" /></label>
-              <button type="button" (click)="scheduleVisit()">Schedule</button>
-              <label>Caregiver <input [(ngModel)]="caregiverUsername" name="caregiverUsername" /></label>
-              <label>Visit id <input type="number" [(ngModel)]="visitId" name="visitId" /></label>
-              <button type="button" (click)="assignCaregiver()">Assign</button>
-              @for (visit of incident.visits; track visit.visitId) {
-                <p class="line">#{{ visit.visitId }} {{ visit.visitStatus }} {{ visit.caregiverUsername || 'unassigned' }}</p>
-              }
-            </div>
-            <div>
-              <h3>Transfer</h3>
-              <label>Pickup <input [(ngModel)]="pickupAddress" name="pickupAddress" /></label>
-              <label>Destination <input [(ngModel)]="destinationName" name="destinationName" /></label>
-              <label>Destination address <input [(ngModel)]="destinationAddress" name="destinationAddress" /></label>
-              <label>Vehicle
-                <select [(ngModel)]="vehicleType" name="vehicleType">
-                  <option>WHEELCHAIR</option>
-                  <option>STRETCHER</option>
-                  <option>WITH_NURSE</option>
-                </select>
-              </label>
-              <button type="button" (click)="requestTransfer()">Request transfer</button>
-              @for (transfer of incident.transfers; track transfer.transferId) {
-                <p class="line">#{{ transfer.transferId }} {{ transfer.transferStatus }} {{ transfer.destinationName }} {{ transfer.destinationConfirmed ? 'destination confirmed' : 'destination pending' }}</p>
-              }
-            </div>
-          </div>
-        </section>
-      }
-    }
-
-    @if (session()!.role === 'CAREGIVER') {
-      <section class="card">
-        <h2>Your visit</h2>
-        <label>Visit id <input type="number" [(ngModel)]="visitId" name="careVisitId" /></label>
-        <div class="row">
-          <button type="button" (click)="depart()">On the way</button>
-          <button type="button" (click)="completeVisit()">Completed</button>
-        </div>
-      </section>
-    }
-
-    @if (session()!.role === 'DISPATCHER') {
-      <section class="card">
-        <h2>Transfer</h2>
-        <label>Transfer id <input type="number" [(ngModel)]="transferId" name="dispatchTransferId" /></label>
-        <label>Unit <input [(ngModel)]="unitCode" name="unitCode" /></label>
-        <div class="row">
-          <button type="button" (click)="acceptTransfer()">Accept</button>
-          <button type="button" (click)="confirmDestination()">Destination confirmed</button>
-          <button type="button" (click)="pickUp()">Picked up</button>
-          <button type="button" (click)="arrive()">Arrived</button>
-        </div>
-      </section>
-    }
+<div class="toasts" aria-live="polite">
+  @for (toast of toasts.items(); track toast.id) {
+    <button type="button" class="toast" [class]="toast.tone" (click)="dismiss(toast.id)">{{ toast.text }}</button>
   }
 </div>

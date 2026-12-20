@@ -7,9 +7,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/people")
@@ -28,8 +31,19 @@ class PersonController {
         return ResponseEntity.status(HttpStatus.CREATED).body(personResponse);
     }
 
+    @GetMapping
+    List<PersonResponse> listPeople() {
+        return careDeskService.listPeople();
+    }
+
     @GetMapping("/{personId}")
     PersonResponse getPerson(@PathVariable Long personId) {
         return careDeskService.getPerson(personId);
+    }
+
+    @PutMapping("/{personId}")
+    PersonResponse revisePerson(@PathVariable Long personId, @Valid @RequestBody PersonRequest personRequest) {
+        return careDeskService.revisePerson(personId, personRequest.fullName(), personRequest.streetAddress(),
+                personRequest.phoneNumber(), personRequest.mobility(), personRequest.crewNote());
     }
 }

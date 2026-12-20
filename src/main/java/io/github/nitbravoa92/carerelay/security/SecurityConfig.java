@@ -25,6 +25,10 @@ class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/options").hasRole("COORDINATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/visits/mine").hasAnyRole("CAREGIVER", "COORDINATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/transfers/queue").hasAnyRole("DISPATCHER", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/visits/*/departure").hasAnyRole("CAREGIVER", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/visits/*/completion").hasAnyRole("CAREGIVER", "COORDINATOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/transfers/*/acceptance").hasAnyRole("DISPATCHER", "COORDINATOR")

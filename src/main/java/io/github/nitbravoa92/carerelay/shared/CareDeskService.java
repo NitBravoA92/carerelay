@@ -9,10 +9,13 @@ import io.github.nitbravoa92.carerelay.person.Person;
 import io.github.nitbravoa92.carerelay.person.PersonRepository;
 import io.github.nitbravoa92.carerelay.transfer.Transfer;
 import io.github.nitbravoa92.carerelay.transfer.TransferRepository;
+import io.github.nitbravoa92.carerelay.transfer.TransferStatus;
 import io.github.nitbravoa92.carerelay.transfer.VehicleType;
 import io.github.nitbravoa92.carerelay.visit.HomeVisit;
 import io.github.nitbravoa92.carerelay.visit.HomeVisitRepository;
 import io.github.nitbravoa92.carerelay.visit.VisitStatus;
+import io.github.nitbravoa92.carerelay.web.CountBucket;
+import io.github.nitbravoa92.carerelay.web.DeskSummary;
 import io.github.nitbravoa92.carerelay.web.IncidentResponse;
 import io.github.nitbravoa92.carerelay.web.PersonResponse;
 import io.github.nitbravoa92.carerelay.web.TransferResponse;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -48,8 +52,20 @@ public class CareDeskService {
     }
 
     @Transactional(readOnly = true)
+    public List<PersonResponse> listPeople() {
+        return personRepository.findAll().stream().map(this::toPersonResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
     public PersonResponse getPerson(Long personId) {
         return toPersonResponse(requirePerson(personId));
+    }
+
+    public PersonResponse revisePerson(Long personId, String fullName, String streetAddress, String phoneNumber,
+            Mobility mobility, String crewNote) {
+        Person person = requirePerson(personId);
+        person.revise(fullName, streetAddress, phoneNumber, mobility, crewNote);
+        return toPersonResponse(person);
     }
 
     public IncidentResponse openIncident(Long personId, Urgency urgency, String summary, String openedByUsername) {
@@ -76,6 +92,25 @@ public class CareDeskService {
         HomeVisit homeVisit = incident.scheduleVisit(windowStart, windowEnd);
         homeVisitRepository.save(homeVisit);
         return toVisitResponse(homeVisit);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VisitResponse> listMyVisits(String caregiverUsername) {
+        return homeVisitRepository.findByCaregiverUsernameAndVisitStatusInOrderByWindowStartAsc(
+                        caregiverUsername,
+                        List.of(VisitStatus.ASSIGNED, VisitStatus.EN_ROUTE, VisitStatus.COMPLETED))
+                .stream()
+                .map(this::toVisitResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TransferResponse> listDispatchQueue() {
+        return transferRepository.findByTransferStatusInOrderByIdAsc(
+                        List.of(TransferStatus.REQUESTED, TransferStatus.ACCEPTED, TransferStatus.PICKED_UP))
+                .stream()
+                .map(this::toTransferResponse)
+                .toList();
     }
 
     public VisitResponse assignCaregiver(Long visitId, String caregiverUsername) {
@@ -132,6 +167,21 @@ public class CareDeskService {
         return toTransferResponse(transfer);
     }
 
+    public IncidentResponse cancelIncident(Long incidentId) {
+        Incident incident = requireIncident(incidentId);
+        incident.cancelIncident();
+        return toIncidentResponse(incident);
+    }
+
+    @Transactional(readOnly = true)
+    public DeskSummary summarize() {
+        List<Incident> incidents = incidentRepository.findAll();
+        return new DeskSummary(
+                countStatuses(incidents),
+                countUrgency(incidents),
+                personRepository.count());
+    }
+
     public IncidentResponse closeIncident(Long incidentId) {
         Incident incident = requireIncident(incidentId);
         incident.closeIncident();
@@ -145,6 +195,20 @@ public class CareDeskService {
         if (!actorUsername.equals(homeVisit.getCaregiverUsername())) {
             throw new DeskAccessDeniedException(message);
         }
+    }
+
+    private List<CountBucket> countStatuses(List<Incident> incidents) {
+        return Arrays.stream(IncidentStatus.values())
+                .map(status -> new CountBucket(status.name(), status.label(),
+                        incidents.stream().filter(incident -> incident.getIncidentStatus() == status).count()))
+                .toList();
+    }
+
+    private List<CountBucket> countUrgency(List<Incident> incidents) {
+        return Arrays.stream(Urgency.values())
+                .map(urgency -> new CountBucket(urgency.name(), urgency.label(),
+                        incidents.stream().filter(incident -> incident.getUrgency() == urgency).count()))
+                .toList();
     }
 
     private Person requirePerson(Long personId) {
@@ -169,25 +233,28 @@ public class CareDeskService {
 
     private PersonResponse toPersonResponse(Person person) {
         return new PersonResponse(person.getId(), person.getFullName(), person.getStreetAddress(),
-                person.getPhoneNumber(), person.getMobility(), person.getCrewNote());
+                person.getPhoneNumber(), person.getMobility(), person.getMobility().label(), person.getCrewNote());
     }
 
     private VisitResponse toVisitResponse(HomeVisit homeVisit) {
         return new VisitResponse(homeVisit.getId(), homeVisit.getIncident().getId(), homeVisit.getCaregiverUsername(),
-                homeVisit.getWindowStart(), homeVisit.getWindowEnd(), homeVisit.getVisitStatus());
+                homeVisit.getWindowStart(), homeVisit.getWindowEnd(), homeVisit.getVisitStatus(),
+                homeVisit.getVisitStatus().label());
     }
 
     private TransferResponse toTransferResponse(Transfer transfer) {
         return new TransferResponse(transfer.getId(), transfer.getIncident().getId(), transfer.getPickupAddress(),
                 transfer.getDestinationName(), transfer.getDestinationAddress(), transfer.getVehicleType(),
-                transfer.getUnitCode(), transfer.isDestinationConfirmed(), transfer.getTransferStatus());
+                transfer.getVehicleType().label(), transfer.getUnitCode(), transfer.isDestinationConfirmed(),
+                transfer.destinationConfirmationCode(), transfer.destinationConfirmationLabel(),
+                transfer.getTransferStatus(), transfer.getTransferStatus().label());
     }
 
     private IncidentResponse toIncidentResponse(Incident incident) {
         List<VisitResponse> visitResponses = incident.getVisits().stream().map(this::toVisitResponse).toList();
         List<TransferResponse> transferResponses = incident.getTransfers().stream().map(this::toTransferResponse).toList();
         return new IncidentResponse(incident.getId(), incident.getPerson().getId(), incident.getUrgency(),
-                incident.getSummary(), incident.getOpenedByUsername(), incident.getIncidentStatus(), visitResponses,
-                transferResponses);
+                incident.getUrgency().label(), incident.getSummary(), incident.getOpenedByUsername(),
+                incident.getIncidentStatus(), incident.getIncidentStatus().label(), visitResponses, transferResponses);
     }
 }

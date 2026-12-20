@@ -4,11 +4,14 @@ import io.github.nitbravoa92.carerelay.security.DeskRoles;
 import io.github.nitbravoa92.carerelay.shared.CareDeskService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/visits")
@@ -18,6 +21,11 @@ class VisitController {
 
     VisitController(CareDeskService careDeskService) {
         this.careDeskService = careDeskService;
+    }
+
+    @GetMapping("/mine")
+    List<VisitResponse> myVisits(Authentication authentication) {
+        return careDeskService.listMyVisits(authentication.getName());
     }
 
     @PostMapping("/{visitId}/assignment")

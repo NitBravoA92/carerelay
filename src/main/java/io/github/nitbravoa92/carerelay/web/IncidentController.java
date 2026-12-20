@@ -62,4 +62,9 @@ class IncidentController {
     IncidentResponse closeIncident(@PathVariable Long incidentId) {
         return careDeskService.closeIncident(incidentId);
     }
+
+    @PostMapping("/{incidentId}/cancellation")
+    IncidentResponse cancelIncident(@PathVariable Long incidentId) {
+        return careDeskService.cancelIncident(incidentId);
+    }
 }

@@ -10,5 +10,6 @@ public record VisitResponse(
         String caregiverUsername,
         LocalDateTime windowStart,
         LocalDateTime windowEnd,
-        VisitStatus visitStatus) {
+        VisitStatus visitStatus,
+        String visitStatusLabel) {
 }

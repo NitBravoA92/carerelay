@@ -10,7 +10,11 @@ public record TransferResponse(
         String destinationName,
         String destinationAddress,
         VehicleType vehicleType,
+        String vehicleTypeLabel,
         String unitCode,
         boolean destinationConfirmed,
-        TransferStatus transferStatus) {
+        String destinationConfirmationCode,
+        String destinationConfirmationLabel,
+        TransferStatus transferStatus,
+        String transferStatusLabel) {
 }

@@ -9,9 +9,11 @@ public record IncidentResponse(
         Long incidentId,
         Long personId,
         Urgency urgency,
+        String urgencyLabel,
         String summary,
         String openedByUsername,
         IncidentStatus incidentStatus,
+        String incidentStatusLabel,
         List<VisitResponse> visits,
         List<TransferResponse> transfers) {
 }

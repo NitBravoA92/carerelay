@@ -116,6 +116,14 @@ public class Transfer {
         return destinationConfirmed;
     }
 
+    public String destinationConfirmationCode() {
+        return destinationConfirmed ? "CONFIRMED" : "AWAITING";
+    }
+
+    public String destinationConfirmationLabel() {
+        return destinationConfirmed ? "Destination confirmed" : "Awaiting destination";
+    }
+
     public Long getId() {
         return id;
     }

@@ -72,4 +72,12 @@ public class Person {
     public String getCrewNote() {
         return crewNote;
     }
+
+    public void revise(String fullName, String streetAddress, String phoneNumber, Mobility mobility, String crewNote) {
+        this.fullName = Objects.requireNonNull(fullName, "fullName");
+        this.streetAddress = Objects.requireNonNull(streetAddress, "streetAddress");
+        this.phoneNumber = Objects.requireNonNull(phoneNumber, "phoneNumber");
+        this.mobility = Objects.requireNonNull(mobility, "mobility");
+        this.crewNote = crewNote;
+    }
 }

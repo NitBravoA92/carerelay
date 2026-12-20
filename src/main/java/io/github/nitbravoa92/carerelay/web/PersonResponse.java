@@ -8,5 +8,6 @@ public record PersonResponse(
         String streetAddress,
         String phoneNumber,
         Mobility mobility,
+        String mobilityLabel,
         String crewNote) {
 }

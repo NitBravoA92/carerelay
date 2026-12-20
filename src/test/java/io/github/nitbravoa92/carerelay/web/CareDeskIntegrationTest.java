@@ -126,6 +126,8 @@ class CareDeskIntegrationTest {
                 """.formatted(personId), coordinatorAuth())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.incidentStatus").value("OPEN"))
+                .andExpect(jsonPath("$.incidentStatusLabel").value("Open"))
+                .andExpect(jsonPath("$.urgencyLabel").value("Same day"))
                 .andReturn().getResponse().getContentAsString();
         return numberAt(body, "$.incidentId");
     }
@@ -136,6 +138,7 @@ class CareDeskIntegrationTest {
                 """.formatted(windowStart, windowEnd), coordinatorAuth())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.visitStatus").value("REQUESTED"))
+                .andExpect(jsonPath("$.visitStatusLabel").value("Requested"))
                 .andReturn().getResponse().getContentAsString();
         return numberAt(body, "$.visitId");
     }
@@ -152,6 +155,9 @@ class CareDeskIntegrationTest {
                 """.formatted(destinationName), coordinatorAuth())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.transferStatus").value("REQUESTED"))
+                .andExpect(jsonPath("$.transferStatusLabel").value("Requested"))
+                .andExpect(jsonPath("$.vehicleTypeLabel").value("Wheelchair"))
+                .andExpect(jsonPath("$.destinationConfirmationLabel").value("Awaiting destination"))
                 .andReturn().getResponse().getContentAsString();
         return numberAt(body, "$.transferId");
     }
