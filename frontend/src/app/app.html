@@ -1,0 +1,37 @@
+@if (store.session(); as current) {
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <p class="eyebrow">Home care</p>
+        <strong>CareRelay</strong>
+        <span>{{ current.username }}</span>
+        <span class="role">{{ store.profile()?.roleLabel }}</span>
+      </div>
+      <nav>
+        @if (current.role === 'COORDINATOR') {
+          <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+          <a routerLink="/board" routerLinkActive="active">Board</a>
+          <a routerLink="/people" routerLinkActive="active">People</a>
+        }
+        @if (current.role === 'CAREGIVER') {
+          <a routerLink="/rounds" routerLinkActive="active">My round</a>
+        }
+        @if (current.role === 'DISPATCHER') {
+          <a routerLink="/dispatch" routerLinkActive="active">Dispatch</a>
+        }
+      </nav>
+      <button type="button" class="ghost" (click)="signOut()">Sign out</button>
+    </aside>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}
+
+<div class="toasts" aria-live="polite">
+  @for (toast of toasts.items(); track toast.id) {
+    <button type="button" class="toast" [class]="toast.tone" (click)="dismiss(toast.id)">{{ toast.text }}</button>
+  }
+</div>
